@@ -43,7 +43,7 @@ async function check(){
  const start=performance.now(), ctrl=new AbortController()
  const timer=setTimeout(()=>ctrl.abort(),12000)
  try{
-   const res=await fetch('https://bank-lab15.windowsbig321.chatgpt.site/health',{credentials:'omit',cache:'no-store',signal:ctrl.signal})
+   const res=await fetch('https://bank-api-lab15.windowsbig321.workers.dev/health',{credentials:'omit',cache:'no-store',signal:ctrl.signal})
    const data=await res.json()
    const ok=res.ok&&data.status==='ok'&&data.database==='connected'
    byId('result').dataset.state=ok?'ok':'error'
