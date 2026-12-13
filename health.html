@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Состояние API — учебный банк</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fa;color:#182737;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(92%,660px);margin:clamp(2rem,9vh,6rem) auto}
+a{color:#0f5a76;text-underline-offset:4px}
+h1{font-size:clamp(1.8rem,5vw,2.55rem);letter-spacing:-.045em;margin:1.5rem 0 .4rem}
+p{margin:0;color:#52667a}
+section{margin-top:1.6rem;border-radius:16px;background:white;border:1px solid #d8e3eb;padding:clamp(1rem,4vw,2rem)}
+h2{font-size:1.32rem;line-height:1.3;margin:0}
+[data-state="ok"] h2{color:#126447}
+[data-state="error"] h2{color:#972e29}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f6f8;color:#243c50;border-radius:8px;padding:1rem;font-size:.91rem;margin:1rem 0}
+button{border:none;border-radius:8px;background:#0e5069;color:#fff;font:inherit;font-weight:600;cursor:pointer;padding:.7rem 1.15rem}
+button:disabled{opacity:.6}
+small{display:block;margin-top:.55rem;font-size:.92rem;color:#52667a}
+</style></head>
+<body><main>
+<a href="./">← К списку счетов</a>
+<h1>Состояние API</h1>
+<p>Запрос <code>GET /health</code> проверяет доступность сервиса и соединение с базой данных D1.</p>
+<section id="result" aria-live="polite">
+<h2 id="status">Проверяем соединение…</h2>
+<small id="meta"></small><pre id="response">Ожидание ответа…</pre>
+<button id="reload" type="button">Проверить ещё раз</button>
+</section></main>
+<script>
+const byId=id=>document.getElementById(id)
+async function check(){
+ byId('reload').disabled=true
+ byId('result').dataset.state='loading'
+ byId('status').textContent='Проверяем соединение…'
+ byId('meta').textContent=''
+ byId('response').textContent='Ожидание ответа…'
+ const start=performance.now(), ctrl=new AbortController()
+ const timer=setTimeout(()=>ctrl.abort(),12000)
+ try{
+   const res=await fetch('https://bank-lab15.windowsbig321.chatgpt.site/health',{credentials:'omit',cache:'no-store',signal:ctrl.signal})
+   const data=await res.json()
+   const ok=res.ok&&data.status==='ok'&&data.database==='connected'
+   byId('result').dataset.state=ok?'ok':'error'
+   byId('status').textContent=ok?'API работает, база подключена':'Сервис временно недоступен'
+   byId('meta').textContent='HTTP '+res.status+' · '+Math.round(performance.now()-start)+' мс'
+   byId('response').textContent=JSON.stringify(data,null,2)
+ }catch{
+   byId('result').dataset.state='error'
+   byId('status').textContent='Ответ не получен'
+   byId('response').textContent='Проверьте соединение с интернетом и повторите запрос.'
+ }finally{ clearTimeout(timer);byId('reload').disabled=false }
+}
+byId('reload').addEventListener('click',check)
+check()
+</script></body></html>
